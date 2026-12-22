@@ -287,7 +287,7 @@ private:
     uint16_t viewportNext[4] = { 0, 0, 256, 192 };
 
     uint32_t gxFifo = 0x00000000;
-    uint32_t gxStat = 0x04000000;
+    uint32_t gxStat = 0x06000000; // Empty and less than half full at reset
     int32_t posResult[4] = {};
     int16_t vecResult[3] = {};
 

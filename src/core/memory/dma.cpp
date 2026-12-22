@@ -207,7 +207,7 @@ void Dma::transfer(int channel) {
 
     if ((dmaCnt[channel] & BIT(25)) && mode != 0) { // Repeat
         // Reload the internal registers on repeat
-        wordCounts[channel] = dmaCnt[channel] & 0x001FFFFF;
+        wordCounts[channel] = reloadCount(channel);
         if (dstAddrCnt == 3) // Increment and reload
             dstAddrs[channel] = dmaDad[channel];
 
@@ -287,6 +287,12 @@ void Dma::stop(int mode) {
     }
 }
 
+uint32_t Dma::reloadCount(int channel) {
+    // Get the number of units a channel is set to transfer, where zero is one more than the highest count that fits
+    uint32_t count = dmaCnt[channel] & 0x001FFFFF;
+    return count ? count : (cpu == 0) ? 0x200000 : (channel == 3) ? 0x10000 : 0x4000;
+}
+
 void Dma::writeDmaSad(int channel, uint32_t mask, uint32_t value) {
     // Write to one of the DMASAD registers
     mask &= ((cpu == 0 || channel != 0) ? 0x0FFFFFFF : 0x07FFFFFF);
@@ -322,7 +328,7 @@ void Dma::writeDmaCnt(int channel, uint32_t mask, uint32_t value) {
     // Reload the internal registers
     dstAddrs[channel] = dmaDad[channel];
     srcAddrs[channel] = dmaSad[channel];
-    wordCounts[channel] = dmaCnt[channel] & 0x001FFFFF;
+    wordCounts[channel] = reloadCount(channel);
 
     // Schedule a transfer on the channel if it's set to immediate mode
     // Reloading seems to be the only trigger for this, so an enabled channel changed to immediate will never transfer
