@@ -57,4 +57,6 @@ private:
     uint32_t dmaSad[4] = {};
     uint32_t dmaDad[4] = {};
     uint32_t dmaCnt[4] = {};
+
+    uint32_t reloadCount(int channel);
 };
