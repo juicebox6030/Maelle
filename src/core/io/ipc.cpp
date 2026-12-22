@@ -156,7 +156,7 @@ uint32_t Ipc::readIpcFifoRecv(bool arm7) {
             }
         }
     }
-    else {
+    else if (ipcFifoCnt[arm7] & BIT(15)) { // FIFO enabled
         // If the FIFO is empty, indicate a receive empty error
         ipcFifoCnt[arm7] |= BIT(14);
     }
